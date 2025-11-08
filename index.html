@@ -240,14 +240,16 @@
         </div>
     </fieldset>
 
-    <span class="spaceship" id="spaceship" style="display: none;">🚀</span>
+    <!-- 초기 로드 시 우주선은 숨김 -->
+    <span class="spaceship" id="spaceship" style="display: none;">🚀</span> 
 
     <script>
         const body = document.body;
         const retroContent = document.getElementById('retroContent');
         const homeBtn = document.getElementById('homeBtn');
-        const spaceship = document.getElementById('spaceship');
-        
+        let currentSpaceship = document.getElementById('spaceship'); 
+        let originalBodyContent = body.innerHTML; // 초기 body 내용 저장
+
         // 커서 트레일 관련 변수
         const trailSize = 10;
         let trailElements = [];
@@ -272,7 +274,6 @@
                 el.style.top = e.pageY + 'px';
                 
                 // 크기와 투명도 변화를 이용한 트레일 효과
-                // 원본 사이트의 트레일이 뒤로 갈수록 작아지는 효과를 모방
                 const scale = 1 - (trailIndex / trailSize) * 0.7; 
                 const opacity = 1 - (trailIndex / trailSize); 
                 el.style.transform = `scale(${scale})`;
@@ -290,8 +291,7 @@
             // 1. 스타일 전환
             body.classList.remove('retro');
             body.classList.add('modern');
-            retroContent.style.display = 'none'; // 레트로 컨테이너 숨기기
-
+            
             // 2. 모던 스타일 내용 구성
             const modernContentHTML = `
                 <div class="container" id="modernContainer">
@@ -299,31 +299,51 @@
                     <p>찾고 있는 페이지가 존재하지 않습니다.</p>
                     <p class="additional-text">하지만 걱정하지 마세요, 최고의 탐험가들도 가끔 길을 잃기도 해요.</p>
                     <button id="resetBtn">최신 홈페이지로 이동</button>
-                    <button id="backToRetroBtn">이전 페이지로 돌아가기</button> <!-- ID 변경 -->
+                    <button id="backToRetroBtn">이전 페이지로 돌아가기</button>
                 </div>
             `;
             
             // 3. 내용 삽입 및 우주선 표시
             // 기존 body의 내용을 모두 지우고 modernContentHTML을 추가
-            body.innerHTML = modernContentHTML + `<span class="spaceship" id="spaceship">🚀</span>`; 
-            // 새로운 spaceship 요소를 생성하여 body에 추가
+            body.innerHTML = modernContentHTML; 
+
+            // 새로운 spaceship 요소를 생성하여 body에 추가 (기존 우주선 제거 후)
+            if (currentSpaceship) {
+                currentSpaceship.remove(); // 이전 우주선이 있다면 제거
+            }
             const newSpaceship = document.createElement('span');
             newSpaceship.className = 'spaceship';
             newSpaceship.id = 'spaceship';
-            newSpsaceship.innerHTML = '🚀';
+            newSpaceship.innerHTML = '🚀';
             body.appendChild(newSpaceship);
+            currentSpaceship = newSpaceship; // 새로운 우주선 참조 업데이트
             
             // 4. '최신 홈페이지로 이동' 버튼 클릭 이벤트 리스너 재등록
             // 새로 생성된 버튼에 이벤트를 다시 연결해야 합니다.
             document.getElementById('resetBtn').onclick = () => {
-                alert('최신 홈페이지로 이동합니다! (실제 웹사이트 링크로 대체하십시오)');
-                // 실제 이동: window.location.href = '/';
+                // 특정 링크로 이동하도록 수정
+                window.location.href = 'http://3.34.11.178/';
             };
 
-            // 5. '이전 페이지로 돌아가기' 버튼 클릭 이벤트 리스너 추가 및 기능 변경
+            // 5. '이전 페이지로 돌아가기' 버튼 클릭 이벤트 리스너 추가 (레트로 스타일로 복원)
             document.getElementById('backToRetroBtn').onclick = () => {
-                window.location.reload(); // 페이지를 새로고침하여 레트로 스타일로 돌아감
+                // 저장된 초기 HTML 내용으로 body 복원
+                body.innerHTML = originalBodyContent;
+                // 스타일 클래스 변경
+                body.classList.remove('modern');
+                body.classList.add('retro');
+                
+                // 레트로 페이지로 돌아왔을 때 homeBtn 이벤트를 다시 연결
+                // homeBtn은 이제 DOM에 다시 추가된 요소이므로 재참조해야 합니다.
+                document.getElementById('homeBtn').onclick = homeBtn.onclick; // 기존 핸들러 재연결
+
+                // 트레일 숨김
+                trailElements.forEach(el => el.style.opacity = 0);
             };
+
+            // 모던 스타일로 전환될 때 커서 트레일이 바로 나타나도록 강제로 업데이트
+            trailElements.forEach(el => el.style.opacity = 0); // 기존 트레일 숨김
+            trailIndex = 0; // 트레일 인덱스 초기화
         };
     </script>
 </body>
